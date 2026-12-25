@@ -1,0 +1,138 @@
+import asyncio
+import coreUtils
+import logging
+
+# Set up logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
+
+async def CmdletCountingIncrement(client, triggerMessage, args):
+    logger.info(f"CountingIncrement called with args: {args}")
+    
+    if len(args) == 0:
+        settings = client.incrementSettings.get(triggerMessage.guild.id)
+        if not settings:
+            await coreUtils.CmdletError(triggerMessage, [101])
+            return
+            
+        if settings["enabled"]:
+            await triggerMessage.reply("Counting channel Incrementation subsystem is currently active.")
+            return
+        else:
+            await triggerMessage.reply("Counting channel Incrementation subsystem is currently inactive.")
+            return
+
+    if len(args) >= 1:
+        cmd = args[0]
+        if cmd == "on":
+            await setIncrementOn(client, triggerMessage)
+            return
+        if cmd == "off":
+            await setIncrementOff(client, triggerMessage)
+            return
+        if cmd == "channel":
+            settings = client.incrementSettings.get(triggerMessage.guild.id)
+            await triggerMessage.reply(f"Current counting channel is <#{settings['channel']}>.")
+            return
+        if cmd == "channel_set":
+            if len(args) < 2:
+                await coreUtils.CmdletError(triggerMessage, [101])
+                return
+            
+            try:
+                channelId = int(args[1].strip("<#>"))
+            except (ValueError, TypeError):
+                await coreUtils.CmdletError(triggerMessage, [100])
+                return
+            
+            logger.info(f"Setting channel to {channelId}")
+            await triggerMessage.reply("Please Wait.")
+            
+            if triggerMessage.guild.id not in client.incrementSettings: # initialize default values
+                client.incrementSettings[triggerMessage.guild.id] = {
+                    "enabled": True,
+                    "maximum": 100,
+                    "channel": 0
+                }
+            
+            client.incrementSettings[triggerMessage.guild.id]["channel"] = channelId
+            
+            await setIncrementOff(client, triggerMessage, verbose=False)
+            await asyncio.sleep(10) # give the increment subroutine time to die naturally
+            await setIncrementOn(client, triggerMessage, verbose=False)
+            
+            await triggerMessage.reply(f"Counting channel was successfully set to <#{client.incrementSettings[triggerMessage.guild.id]['channel']}>.")
+            return
+    
+    await coreUtils.CmdletError(triggerMessage, [100])
+
+async def setIncrementOn(client, triggerMessage, verbose=True):
+    settings = client.incrementSettings.get(triggerMessage.guild.id)
+    if not settings:
+        await coreUtils.CmdletError(triggerMessage, [101])
+        return
+
+    if settings["enabled"]:
+        if verbose: 
+            await triggerMessage.reply(client.dict["increment"]["setOnAlready"])
+        return
+    
+    settings["enabled"] = True
+    asyncio.create_task(incrementFunction(client, triggerMessage.guild.id))
+    if verbose: 
+        await triggerMessage.reply(client.dict["increment"]["setOnSucseed"])
+
+async def setIncrementOff(client, triggerMessage, verbose=True):
+    settings = client.incrementSettings.get(triggerMessage.guild.id)
+    if not settings:
+        await coreUtils.CmdletError(triggerMessage, [101])
+        return
+
+    if not settings["enabled"]:
+        if verbose: 
+            await triggerMessage.reply(client.dict["increment"]["setOffAlready"])
+        return
+    
+    settings["enabled"] = False
+    if verbose: 
+        await triggerMessage.reply(client.dict["increment"]["setOffSucseed"])
+
+async def incrementFunction(client, guild):
+    await client.wait_until_ready()
+    settings = client.incrementSettings.get(guild)
+    if not settings:
+        logger.error(f"No settings found for guild {guild}")
+        return
+
+    channel = client.get_channel(settings["channel"])
+    if not channel:
+        logger.error(f"Could not find channel {settings['channel']}")
+        return
+
+    logger.info(f"Starting increment loop for guild {guild} on channel {channel.id}")
+    
+    while settings["enabled"]:
+        await asyncio.sleep(6)
+        
+        try:
+            async for message in channel.history(limit=1):
+                content = message.content.strip()
+                if not content:
+                    continue
+                
+                num = int(content)
+                
+                if message.author.id == client.user.id:
+                    logger.info("We sent previous message, skipping")
+                    continue
+                
+                logger.info(f"Latest message is {num}")
+                new_num = num + 1
+                await channel.send(str(new_num))
+                logger.info(f"Sent {new_num}")
+                break
+        except ValueError:
+            logger.warning("Latest message was not an Int, skipping this cycle.")
+        except Exception as e:
+            logger.error(f"Error in increment loop: {e}")
+            break

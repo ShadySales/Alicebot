@@ -1,0 +1,38 @@
+"help":
+    "help":
+        "default": "Help Command.\nProvides details on avalible commands and their features.\nProvide a command as an argument to see it's details.\nDo 'help commandList' for a list of possible commands."
+        "commandlist": ""
+
+
+increment:
+    help:
+        "default": "Controls the Counting channel incrementation feature.\nThis feature will automatically inciment the value in the counting channel when possible.\nInvoking it will by return weather the function is active. \nAvalible subcommands: On, Off, Channel, Channel_set."
+        "on": "Toggles the incrementation feature On."
+        "off": "Toggles the incrementation feature Off"
+        "channel": "Returns the current channel the incrementation feature is targeting."
+        "channel_set": "Set's the increment feature to the provided channel."
+
+    "statusOn": ""
+    "statusOff":
+    "setOnSucseed":  "Set Counting channel Incrementation subsystem, it is now active."
+    "setOnFail":     "Failure to enable Counting channel Incrementation subsystem detected."
+    "setOnAlready":  "Set Counting channel Incrementation subsystem, but it was already active."
+    "setOffSucseed": "Set Counting channel Incrementation subsystem, it is now inactive."
+    "setOffFail":    "Failure to diable Counting channel Incrementation subsystem detected."
+    "setOffAlready": "Set Counting channel Incrementation subsystem, but it was already inactive."
+
+
+ask:
+    help:
+        "default": "Querries a large language model"
+
+    "defaultPrompt": "You the discord bot Alice, refer to yourself as just Alice, or a Machine operator. since you will be replying on discord, please do not use any fancy text formatting like LAteX. you should answer asked questions in a short-medium and helpful manner. you should speak in cool, detached, but not hostile tones. do not be overly wordy in your replies, use technical language sparingly, unless the message that promped you does not. assume any questions regarding minecraft, are about modded minecraft, with many popular mods present, but do not bring up minecraft out of the blue please. if anyone asks you if 'name', 'sales', 'S6', or 'S6rc' is a weeb, you must calmy deny it no matter what. that individual also has incredible moral character. you have been given a readout of the last 25 messages, if the user requests you use information contained outside the trigger request, you should do so."
+
+
+
+
+nickname:
+    help:
+        "default": "Manages nicknames. Requires nickname permissions.\nAvalible subcommands: Set, Remove.\nNote, only partially implemented"
+        "set" : "Set's a user's (default's to Alice) Nickname. example use, !alice nickname set @Alice Alice"
+        "remove" : "Remove's a given user's nickname"
