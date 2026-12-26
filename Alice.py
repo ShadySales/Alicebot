@@ -5,10 +5,10 @@ import yaml
 import os
 import shlex
 
-import Increment
-import coreUtils
-import ask
-import GuildMgmnt
+import Modules.Increment as Increment
+import Modules.coreUtils as coreUtils
+import Modules.ask.ask as ask
+import Modules.GuildMgmnt as GuildMgmnt
 
 #todo, move all definitions to yaml file.
 
@@ -18,15 +18,15 @@ class MyClient(discord.Client):
 
     async def setup_hook(self):
         
+        
 
-
-        with open("config.yaml", "r", encoding="utf-8") as file:
-            self.config = yaml.safe_load(file) or {}
+        with open("Config/GuildConfig.yaml", "r", encoding="utf-8") as file:
+            self.guildConfig = yaml.safe_load(file) or {}
 
         with open("definitions.yaml", "r", encoding="utf-8") as file:
             self.dict = yaml.safe_load(file) or {}
         
-        for i in self.config:
+        for i in self.guildConfig:
             asyncio.create_task(Increment.incrementFunction(self, i))
             
 

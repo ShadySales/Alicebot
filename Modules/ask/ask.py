@@ -1,7 +1,7 @@
 import asyncio
 import ollama
-import Increment
-import coreUtils
+import Modules.Increment as Increment
+import Modules.coreUtils as coreUtils
 import json
 import importlib
 import re
@@ -9,7 +9,7 @@ import discord
 from unittest.mock import MagicMock, AsyncMock
 import datetime
 import os
-import ask_tools
+import Modules.ask.ask_tools as ask_tools
 
 LOG_FILE = "thinking.log"
 LOG_ROTATE_BYTES = 5 * 1024 * 1024

@@ -16,8 +16,8 @@ import discord
 discord.Client.run = MagicMock()
 
 import Alice
-import Increment
-import ask
+import Modules.Increment as Increment
+import Modules.ask.ask as ask
 
 class TestCmdletAsk(unittest.IsolatedAsyncioTestCase):
     async def test_cmdlet_ask_loop(self):

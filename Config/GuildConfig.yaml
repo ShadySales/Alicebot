@@ -1,0 +1,11 @@
+#Per guild settings
+1334237997834440807:
+  increment:
+    channel: 1582499911465832499
+    enabled: false
+    maximum: 100
+1029188142550503434:
+  increment:
+    enabled: true
+    maximum: 100
+    channel: 1029188143032844350

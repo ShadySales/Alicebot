@@ -1,5 +1,5 @@
 import asyncio
-import coreUtils
+import Modules.coreUtils as coreUtils
 
 async def CmdletRmsg(client, triggerMessage, args, verbose=True):
     #deletes given message
