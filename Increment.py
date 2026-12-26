@@ -10,7 +10,7 @@ async def CmdletCountingIncrement(client, triggerMessage, args):
     logger.info(f"CountingIncrement called with args: {args}")
     
     if len(args) == 0:
-        settings = client.incrementSettings.get(triggerMessage.guild.id)
+        settings = client.config[triggerMessage.guild.id]["increment"]
         if not settings:
             await coreUtils.CmdletError(triggerMessage, [101])
             return
@@ -31,7 +31,7 @@ async def CmdletCountingIncrement(client, triggerMessage, args):
             await setIncrementOff(client, triggerMessage)
             return
         if cmd == "channel":
-            settings = client.incrementSettings.get(triggerMessage.guild.id)
+            settings = client.config[triggerMessage.guild.id]["increment"]
             await triggerMessage.reply(f"Current counting channel is <#{settings['channel']}>.")
             return
         if cmd == "channel_set":
@@ -48,58 +48,59 @@ async def CmdletCountingIncrement(client, triggerMessage, args):
             logger.info(f"Setting channel to {channelId}")
             await triggerMessage.reply("Please Wait.")
             
-            if triggerMessage.guild.id not in client.incrementSettings: # initialize default values
-                client.incrementSettings[triggerMessage.guild.id] = {
+            if triggerMessage.guild.id not in client.config: # initialize default values
+                client.config[triggerMessage.guild.id] = {}
+                
+            if "increment" not in client.config[triggerMessage.guild.id]: # initialize default values
+                client.config[triggerMessage.guild.id]["increment"] = {
                     "enabled": True,
                     "maximum": 100,
                     "channel": 0
                 }
+                
+                
             
-            client.incrementSettings[triggerMessage.guild.id]["channel"] = channelId
+            client.config[triggerMessage.guild.id]['increment']["channel"] = channelId
             
             await setIncrementOff(client, triggerMessage, verbose=False)
             await asyncio.sleep(10) # give the increment subroutine time to die naturally
             await setIncrementOn(client, triggerMessage, verbose=False)
             
-            await triggerMessage.reply(f"Counting channel was successfully set to <#{client.incrementSettings[triggerMessage.guild.id]['channel']}>.")
+            await triggerMessage.reply(f"Counting channel was successfully set to <#{client.config[triggerMessage.guild.id]['increment']['channel']}>.")
             return
     
     await coreUtils.CmdletError(triggerMessage, [100])
 
 async def setIncrementOn(client, triggerMessage, verbose=True):
-    settings = client.incrementSettings.get(triggerMessage.guild.id)
+    settings = client.config[triggerMessage.guild.id]["increment"]
     if not settings:
         await coreUtils.CmdletError(triggerMessage, [101])
         return
 
-    if settings["enabled"]:
-        if verbose: 
-            await triggerMessage.reply(client.dict["increment"]["setOnAlready"])
+    if settings["enabled"] == True:
+        if verbose: await triggerMessage.reply(client.dict["increment"]["setOnAlready"])
         return
     
     settings["enabled"] = True
     asyncio.create_task(incrementFunction(client, triggerMessage.guild.id))
-    if verbose: 
-        await triggerMessage.reply(client.dict["increment"]["setOnSucseed"])
+    if verbose: await triggerMessage.reply(client.dict["increment"]["setOnSucseed"])
 
 async def setIncrementOff(client, triggerMessage, verbose=True):
-    settings = client.incrementSettings.get(triggerMessage.guild.id)
+    settings = client.config[triggerMessage.guild.id]["increment"]
     if not settings:
         await coreUtils.CmdletError(triggerMessage, [101])
         return
 
-    if not settings["enabled"]:
-        if verbose: 
-            await triggerMessage.reply(client.dict["increment"]["setOffAlready"])
+    if settings["enabled"] == False:
+        if verbose: await triggerMessage.reply(client.dict["increment"]["setOffAlready"])
         return
     
     settings["enabled"] = False
-    if verbose: 
-        await triggerMessage.reply(client.dict["increment"]["setOffSucseed"])
+    if verbose: await triggerMessage.reply(client.dict["increment"]["setOffSucseed"])
 
 async def incrementFunction(client, guild):
     await client.wait_until_ready()
-    settings = client.incrementSettings.get(guild)
+    settings = client.config[guild]["increment"]
     if not settings:
         logger.error(f"No settings found for guild {guild}")
         return

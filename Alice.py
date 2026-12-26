@@ -26,15 +26,13 @@ class MyClient(discord.Client):
         with open("definitions.yaml", "r", encoding="utf-8") as file:
             self.dict = yaml.safe_load(file) or {}
         
-        self.incrementSettings = self.config["increment"]
-        
-        for i in self.incrementSettings:
+        for i in self.config:
             asyncio.create_task(Increment.incrementFunction(self, i))
             
 
     async def on_message(self, message):
        
-        if not message.content.startswith("!alice"): #maybe this should be a mention of the current user id instead?
+        if not str.lower(message.content).startswith("!alice"): #maybe this should be a mention of the current user id instead?
             return
         await CommandParseAndExecute(self, message)
      
@@ -113,7 +111,7 @@ if __name__ == "__main__":
     # Load token from environment variable for security
     token = os.getenv("DISCORD_TOKEN")
     if not token:
-        print("Error: DISCORD_TOKEN not found in environment variables.")
+        print("Effor: Token not found in environment.")
         exit(1)
     
     

@@ -1,5 +1,6 @@
-increment:
-  1334237997834440807:
+1334237997834440807:
+  increment:
     channel: 1582499911465832499
     enabled: false
     maximum: 100
+  
